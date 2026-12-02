@@ -1,0 +1,60 @@
+{% extends "tasks/base.html" %}
+
+{% block content %}
+<div class="toolbar">
+    <div class="stats">
+        <span class="badge badge-total">{{ total }} Total</span>
+        <span class="badge badge-pending">{{ pending_count }} Pending</span>
+        <span class="badge badge-done">{{ completed_count }} Completed</span>
+    </div>
+    <a href="{% url 'task_create' %}" class="btn btn-primary">+ Add New Task</a>
+</div>
+
+{% if tasks %}
+<div class="table-wrap">
+<table class="task-table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Created</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in tasks %}
+        <tr class="{% if task.completed %}row-done{% else %}row-pending{% endif %}">
+            <td class="title">{{ task.title }}</td>
+            <td class="desc">{{ task.description|default:"—"|truncatechars:80 }}</td>
+            <td class="date">{{ task.created_at|date:"d M Y, H:i" }}</td>
+            <td>
+                {% if task.completed %}
+                    <span class="status status-done">✔ Completed</span>
+                {% else %}
+                    <span class="status status-pending">● Pending</span>
+                {% endif %}
+            </td>
+            <td class="actions">
+                <form method="post" action="{% url 'task_toggle' task.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-small {% if task.completed %}btn-warn{% else %}btn-success{% endif %}">
+                        {% if task.completed %}Mark Pending{% else %}Complete{% endif %}
+                    </button>
+                </form>
+                <a href="{% url 'task_update' task.pk %}" class="btn btn-small btn-edit">Edit</a>
+                <a href="{% url 'task_delete' task.pk %}" class="btn btn-small btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty">
+    <div class="empty-icon">📝</div>
+    <h2>No tasks yet</h2>
+    <p>You're all clear! Click "Add New Task" to create your first task.</p>
+</div>
+{% endif %}
+{% endblock %}
